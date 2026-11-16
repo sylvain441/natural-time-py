@@ -15,9 +15,9 @@ from .core import (
     NaturalDate,
     _year_context,
     astro_time,
-    december_solstice,
+    southern_solstice,
     is_real,
-    june_solstice,
+    northern_solstice,
     time_of_event,
     unix_ms_of,
     utc_year,
@@ -73,6 +73,19 @@ class MustachesRange:
     summer_sunrise: float
     summer_sunset: float
     average_mustache_angle: float
+
+
+@dataclass(frozen=True)
+class Seasons:
+    """The four days of the sun of a natural year, Unix milliseconds UTC.
+
+    named by the course of the sun, south to north and back: the hemisphere decides which is winter.
+    """
+
+    southern_solstice: int
+    northward_equinox: int
+    northern_solstice: int
+    southward_equinox: int
 
 
 @dataclass(frozen=True)
@@ -183,6 +196,29 @@ def _moon_events(nadir: int, latitude: float, longitude: float) -> MoonEvents:
     )
 
 
+def natural_seasons(natural_date: NaturalDate) -> Seasons:
+    """The southern solstice that opens the natural year, then the northward equinox, the northern solstice and the southward equinox inside it.
+
+    The planet's instants: the same whatever the longitude.
+    """
+    if not isinstance(natural_date, NaturalDate):
+        raise TypeError(f"Expected a NaturalDate, got {natural_date!r}")
+    # The year starts one or two days after its southern solstice: same UTC year
+    return _seasons(utc_year(natural_date.year_start))
+
+
+@lru_cache(maxsize=64)
+def _seasons(year: int) -> Seasons:
+    opening = astronomy.Seasons(year)
+    closing = astronomy.Seasons(year + 1)
+    return Seasons(
+        southern_solstice=unix_ms_of(opening.dec_solstice),
+        northward_equinox=unix_ms_of(closing.mar_equinox),
+        northern_solstice=unix_ms_of(closing.jun_solstice),
+        southward_equinox=unix_ms_of(closing.sep_equinox),
+    )
+
+
 def mustaches_range(natural_date: NaturalDate, latitude: float) -> MustachesRange:
     """Sunrise and sunset at both solstices of the UTC year, seen from the meridian.
 
@@ -197,8 +233,8 @@ def mustaches_range(natural_date: NaturalDate, latitude: float) -> MustachesRang
 
 @lru_cache(maxsize=64)
 def _mustaches(year: int, latitude: float) -> MustachesRange:
-    winter = natural_sun_events(NaturalDate(december_solstice(year), 0), latitude)
-    summer = natural_sun_events(NaturalDate(june_solstice(year), 0), latitude)
+    winter = natural_sun_events(NaturalDate(southern_solstice(year), 0), latitude)
+    summer = natural_sun_events(NaturalDate(northern_solstice(year), 0), latitude)
     if latitude >= 0:
         average = (winter.sunrise - summer.sunrise + summer.sunset - winter.sunset) / 4
     else:
@@ -269,3 +305,4 @@ def reset_caches() -> None:
     _sun_events.cache_clear()
     _moon_events.cache_clear()
     _mustaches.cache_clear()
+    _seasons.cache_clear()

@@ -57,6 +57,7 @@ Each function takes a `NaturalDate` and a `latitude` in [-90, 90], observes from
 - `natural_moon_position` → `MoonPosition(altitude, phase)`.
 - `natural_moon_events` → `MoonEvents(moonrise, moonset, highest_altitude)`; 0 when the moon skips the day.
 - `mustaches_range` → `MustachesRange(winter_sunrise, winter_sunset, summer_sunrise, summer_sunset, average_mustache_angle)`: sunrise and sunset at both solstices of the UTC year. natural-time-js answers five zeros when something fails here; this package raises instead.
+- `natural_seasons` → `Seasons(southern_solstice, northward_equinox, northern_solstice, southward_equinox)`: Unix milliseconds of the southern solstice that opens the natural year and the three days of the sun inside it. named by the course of the sun, south to north and back: the hemisphere decides which is winter.
 - `natural_light_phase(natural_date, sun_events=None)` and `build_snapshot(date=None, *, latitude, longitude, precision=0)` are Python only: the light phase, and everything a home needs in one `NaturalTimeSnapshot`.
 - `reset_caches()` forgets the years, days and mustaches already computed.
 

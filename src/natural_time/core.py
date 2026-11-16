@@ -42,11 +42,11 @@ def unix_ms_of(time: astronomy.Time) -> int:
     return math.trunc(_J2000 + time.ut * MILLISECONDS_PER_DAY)
 
 
-def december_solstice(year: int) -> int:
+def southern_solstice(year: int) -> int:
     return unix_ms_of(astronomy.Seasons(year).dec_solstice)
 
 
-def june_solstice(year: int) -> int:
+def northern_solstice(year: int) -> int:
     return unix_ms_of(astronomy.Seasons(year).jun_solstice)
 
 
@@ -66,8 +66,8 @@ def _new_year_noon(solstice: int) -> int:
 
 @lru_cache(maxsize=1024)
 def _year_context(artificial_year: int, longitude: float) -> tuple[int, int]:
-    start = _new_year_noon(december_solstice(artificial_year))
-    end = _new_year_noon(december_solstice(artificial_year + 1))
+    start = _new_year_noon(southern_solstice(artificial_year))
+    end = _new_year_noon(southern_solstice(artificial_year + 1))
     return math.trunc(start + (-longitude + 180) * MILLISECONDS_PER_DAY / 360), (end - start) // MILLISECONDS_PER_DAY
 
 

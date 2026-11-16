@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "natural-time-py"
-version = "3.0.0"
+version = "3.1.0"
 description = "Natural Time in Python: the 360° solar day and the 13-moon calendar, checked against natural-time-js."
 readme = "README.md"
 requires-python = ">=3.11"

@@ -12,6 +12,7 @@ from natural_time import (
     mustaches_range,
     natural_moon_events,
     natural_moon_position,
+    natural_seasons,
     natural_sun_events,
     natural_sun_position,
     reset_caches,
@@ -19,7 +20,7 @@ from natural_time import (
 
 VECTORS = Path(__file__).parent / "data" / "natural-time-vectors.jsonl"
 # Copied from natural-time-js/vectors/: refresh both with `npm run vectors` there, then cp here and update this hash.
-VECTORS_SHA256 = "ed9f1ca9ed0ce8fae42267193fa5c8a4a461e93ac4afeeb7bcee7c0a7da665b7"
+VECTORS_SHA256 = "bbf59adb15c1622711480e39d902568d687752d4bc74391a2b33aad3d93bb001"
 
 
 def _load():
@@ -38,7 +39,12 @@ CALENDAR_INTS = ["year", "moon", "week", "week_of_moon", "day", "day_of_year", "
 
 def _calendar(nd):
     fields = {name: getattr(nd, name) for name in CALENDAR_INTS}
+    ss = natural_seasons(nd)
     fields.update(
+        season_southern_solstice_ms=ss.southern_solstice,
+        season_northward_equinox_ms=ss.northward_equinox,
+        season_northern_solstice_ms=ss.northern_solstice,
+        season_southward_equinox_ms=ss.southward_equinox,
         is_rainbow_day=nd.is_rainbow_day,
         time_deg=nd.time,
         effective_longitude=nd.effective_longitude,

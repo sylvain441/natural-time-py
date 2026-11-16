@@ -32,7 +32,7 @@ def test_year_1_begins_half_a_day_later_at_the_meridian():
 
 
 def test_the_year_starts_at_the_first_antimeridian_midnight_after_the_winter_solstice():
-    # December solstices as published (UTC) -> the next 12:00 UTC is the antimeridian's midnight
+    # southern solstices as published (UTC) -> the next 12:00 UTC is the antimeridian's midnight
     for solstice, year_start, year in [
         (utc(2020, 12, 21, 10, 2), utc(2020, 12, 21, 12), 9),
         (utc(2022, 12, 21, 21, 48), utc(2022, 12, 22, 12), 11),
@@ -127,3 +127,38 @@ def test_time_decimals_and_longitude_forms():
     assert NaturalDate(YEAR_1, 0).to_longitude_string() == "NTZ"
     assert NaturalDate(YEAR_1, -68).to_longitude_string() == "NT-68"
     assert NaturalDate(YEAR_1, 52.441888, 6).to_longitude_string() == "NT+52.441888"
+
+
+def test_the_four_days_of_the_sun_of_a_natural_year():
+    from natural_time import natural_seasons
+
+    date = NaturalDate(utc(2026, 4, 23, 14, 56), 2.3522)
+    s = natural_seasons(date)
+    # Year 14 opens one or two days after the southern solstice of 2025; the three others are in 2026
+    for got, (month, days) in [
+        (s.southern_solstice, ((2025, 12), (20, 23))),
+        (s.northward_equinox, ((2026, 3), (19, 22))),
+        (s.northern_solstice, ((2026, 6), (20, 23))),
+        (s.southward_equinox, ((2026, 9), (22, 25))),
+    ]:
+        assert utc(*month, days[0]) <= got < utc(*month, days[1])
+    assert s.southern_solstice <= date.year_start < s.southern_solstice + 3 * DAY
+    assert s.southern_solstice < s.northward_equinox < s.northern_solstice < s.southward_equinox
+    assert s.southward_equinox < date.year_start + date.year_duration * DAY
+
+
+def test_every_day_of_a_year_at_any_longitude_gets_the_same_four_days():
+    from natural_time import natural_seasons
+
+    for longitude in (-180, -73.57, 0, 179.9, 180):
+        opening = NaturalDate(utc(2026, 3, 1), longitude)
+        closing = NaturalDate(opening.year_start + (opening.year_duration - 1) * DAY, longitude)
+        assert opening.year == closing.year
+        assert natural_seasons(opening) == natural_seasons(closing) == natural_seasons(NaturalDate(utc(2026, 3, 1), 0))
+
+
+def test_seasons_refuse_what_is_not_a_natural_date():
+    from natural_time import natural_seasons
+
+    with pytest.raises(TypeError):
+        natural_seasons(utc(2026, 3, 1))
